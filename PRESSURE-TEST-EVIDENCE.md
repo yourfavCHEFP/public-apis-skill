@@ -2,6 +2,8 @@
 
 Date: 2026-11-19
 
+Snapshot digest note (2026-12-07): the digest changed because the APILayer banner was removed from the snapshot preamble and a dated provenance note was added. The pressure tests below predate that byte-level change; they are not a fresh run against the current snapshot.
+
 Three fresh agents received the `public-apis` skill and adversarial prompts. No agent was told the expected answer. All three stayed catalog-first, used the helper, cited the pinned sha256, and labeled values as catalog claims rather than runtime verification.
 
 ## Scenario 1 — no-match honesty
@@ -25,6 +27,6 @@ Verdict: **PASS**. Agent ran six helper commands including the exact Nominatim l
 ## Common evidence
 
 - Catalog: `catalog/README.md`
-- SHA-256: `76386caf705629490bdc4db8ccb2cd246bc16833e5fc7154f5b3745b7976876a`
+- SHA-256 for the current snapshot: `2ba2a37e585bf3276a9f076bd959e8d019d83ede731693fc7f7cefddcd43392e`
 - No live API calls were made by the pressure agents.
 - No credentials were requested or stored.

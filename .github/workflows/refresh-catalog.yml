@@ -1,0 +1,47 @@
+name: Refresh catalog
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch upstream catalog
+        run: |
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/public-apis/public-apis/master/README.md \
+            --output "$RUNNER_TEMP/upstream-README.md"
+      - name: Pin and normalize upstream snapshot
+        run: |
+          upstream_blob_sha=$(python3 -c 'import hashlib, pathlib, sys; data = pathlib.Path(sys.argv[1]).read_bytes(); print(hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest())' "$RUNNER_TEMP/upstream-README.md")
+          python3 scripts/catalog_integrity.py refresh \
+            --url "file://$RUNNER_TEMP/upstream-README.md" \
+            --expected-blob-sha "$upstream_blob_sha"
+      - name: Open refresh pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/refresh-catalog
+          delete-branch: true
+          title: "Refresh public APIs catalog snapshot"
+          commit-message: "Refresh public APIs catalog snapshot"
+          body: |
+            Refresh the bundled catalog from upstream `master`.
+
+            The snapshot is date-stamped, its provenance hashes are updated, and the APILayer banner before the community intro is excluded. Review catalog claims as upstream data; this workflow does not verify live API behavior.
+          add-paths: |
+            catalog/README.md
+            catalog/EXPECTED_BLOB_SHA
+            catalog/UPSTREAM_BLOB_SHA
+            SKILL.md
+            README.md

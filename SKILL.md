@@ -5,6 +5,8 @@ description: Use when the user asks for a public or free API, a no-auth HTTPS/CO
 
 # Public APIs
 
+This is a portable agent skill; `.claude-plugin/` contains optional Claude Code packaging metadata.
+
 Find candidate APIs from a bundled snapshot of the `public-apis/public-apis` catalog. The catalog is a discovery aid, not a live availability guarantee.
 
 ## When to use
@@ -24,12 +26,13 @@ Run from this skill directory:
 ```bash
 python3 scripts/search_catalog.py --query "exchange rate" --no-auth --https --cors --limit 10
 python3 scripts/search_catalog.py --category Geocoding --no-auth --https --cors
+python3 scripts/search_catalog.py --query "exchange rate" --no-auth --json
 python3 scripts/search_catalog.py --help
 ```
 
-Useful flags: `--query`, `--category`, `--no-auth`, `--https`, `--cors`, `--limit`, `--catalog`.
+Useful flags: `--query`, `--category`, `--no-auth`, `--https`, `--cors`, `--limit`, `--catalog`, `--json`.
 
-The helper prints a markdown table plus the catalog path and its sha256. Reuse that digest in the answer when reporting candidates.
+By default, the helper prints a markdown table plus the catalog path and its sha256. `--json` emits the same results as JSON rows with catalog path and sha256 metadata. Reuse that digest in the answer when reporting candidates.
 
 ## Output contract
 
@@ -59,4 +62,4 @@ If the user needs a production guarantee, explicitly offer a separate live check
 
 ## Provenance
 
-Snapshot source: `https://github.com/public-apis/public-apis` (`master`, README catalog). License: MIT, bundled at `catalog/LICENSE`. Expected snapshot sha256: `76386caf705629490bdc4db8ccb2cd246bc16833e5fc7154f5b3745b7976876a`.
+Snapshot source: `https://github.com/public-apis/public-apis` (`master`, README catalog). License: MIT, bundled at `catalog/LICENSE`. Expected snapshot sha256: `2ba2a37e585bf3276a9f076bd959e8d019d83ede731693fc7f7cefddcd43392e`.

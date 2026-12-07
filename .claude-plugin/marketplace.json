@@ -1,0 +1,16 @@
+{
+  "name": "public-apis",
+  "description": "A portable agent skill for credential-free discovery of public APIs from a pinned public-apis/public-apis catalog snapshot.",
+  "owner": {
+    "name": "public-apis contributors"
+  },
+  "plugins": [
+    {
+      "name": "public-apis",
+      "source": "./",
+      "description": "Use when the user asks for a public or free API, a no-auth HTTPS/CORS endpoint, an API by category such as finance, geocoding, or currency exchange, or help choosing from the public-apis catalog; also when offline, credential-free API discovery is preferred.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}
