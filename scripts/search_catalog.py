@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import pathlib
 import re
 import sys
@@ -115,6 +116,25 @@ def render(rows: list[ApiRow], catalog_path: pathlib.Path, digest: str) -> str:
     return "\n".join(lines)
 
 
+def render_json(rows: list[ApiRow], catalog_path: pathlib.Path, digest: str) -> str:
+    payload = {
+        "rows": [
+            {
+                "api": row.name,
+                "category": row.category,
+                "auth": row.auth,
+                "https": row.https,
+                "cors": row.cors,
+                "docs": row.url,
+            }
+            for row in rows
+        ],
+        "catalog_path": str(catalog_path),
+        "catalog_sha256": digest,
+    }
+    return json.dumps(payload, indent=2)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query", default="", help="case-insensitive text to match")
@@ -123,6 +143,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--https", action="store_true", help="only rows marked HTTPS Yes")
     parser.add_argument("--cors", action="store_true", help="only rows marked CORS Yes")
     parser.add_argument("--limit", type=int, default=10, help="maximum rows to print")
+    parser.add_argument("--json", action="store_true", help="emit results as JSON")
     parser.add_argument(
         "--catalog",
         type=pathlib.Path,
@@ -144,7 +165,11 @@ def main(argv: list[str] | None = None) -> int:
     matches = matching_rows(
         rows, args.query, args.category, args.no_auth, args.https, args.cors
     )
-    print(render(matches[: args.limit], catalog_path, digest))
+    limited_matches = matches[: args.limit]
+    if args.json:
+        print(render_json(limited_matches, catalog_path, digest))
+    else:
+        print(render(limited_matches, catalog_path, digest))
     return 0
 
 

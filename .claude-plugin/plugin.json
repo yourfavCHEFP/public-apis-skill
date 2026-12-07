@@ -1,0 +1,7 @@
+{
+  "name": "public-apis",
+  "version": "1.0.0",
+  "description": "Use when the user asks for a public or free API, a no-auth HTTPS/CORS endpoint, an API by category such as finance, geocoding, or currency exchange, or help choosing from the public-apis catalog; also when offline, credential-free API discovery is preferred.",
+  "license": "MIT",
+  "keywords": ["apis", "catalog", "discovery"]
+}

@@ -1,4 +1,5 @@
 import hashlib
+import json
 import pathlib
 import subprocess
 import sys
@@ -101,6 +102,56 @@ class SearchCatalogTest(unittest.TestCase):
         expected = hashlib.sha256(SAMPLE_CATALOG.encode("utf-8")).hexdigest()
         self.assertIn("sha256", result.stdout)
         self.assertIn(expected, result.stdout)
+
+    def test_json_output_contains_rows_and_catalog_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = pathlib.Path(tmp) / "README.md"
+            catalog.write_text(SAMPLE_CATALOG, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(SEARCH_SCRIPT),
+                    "--catalog",
+                    str(catalog),
+                    "--query",
+                    "exchange",
+                    "--no-auth",
+                    "--https",
+                    "--cors",
+                    "--json",
+                    "--limit",
+                    "3",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            expected_path = str(catalog.resolve())
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(
+            set(payload),
+            {"rows", "catalog_path", "catalog_sha256"},
+        )
+        self.assertEqual(payload["catalog_path"], expected_path)
+        self.assertEqual(
+            payload["catalog_sha256"],
+            hashlib.sha256(SAMPLE_CATALOG.encode("utf-8")).hexdigest(),
+        )
+        self.assertEqual(
+            payload["rows"],
+            [
+                {
+                    "api": "Free Rates",
+                    "category": "Currency Exchange",
+                    "auth": "No",
+                    "https": "Yes",
+                    "cors": "Yes",
+                    "docs": "https://example.test/free",
+                }
+            ],
+        )
 
 
 if __name__ == "__main__":
